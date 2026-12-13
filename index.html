@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Restaurante Guacamayo — Menú Digital</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --ink: #1d1b18;
+      --muted: #6b645b;
+      --accent: #b83b14;
+      --accent-dark: #8e2b0c;
+      --border: #e6dfd5;
+      --ok: #1f6f43;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand h1 { font-size: 1.25rem; }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+    .nav-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover { background: #f2ece3; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.primary:hover { background: var(--accent-dark); }
+    button.danger { color: #a61b1b; border-color: #f0c4c4; background: #fff6f6; }
+
+    .container { max-width: 1040px; margin: 0 auto; padding: 20px 18px 56px; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card img { width: 100%; height: 165px; object-fit: cover; background: #efe9df; }
+    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { font-size: 1.05rem; font-weight: 700; }
+    .price { font-weight: 700; color: var(--accent); white-space: nowrap; }
+    .cat-tag { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .desc { font-size: 0.9rem; color: var(--muted); flex: 1; }
+    .card-actions { display: flex; gap: 8px; margin-top: 6px; }
+
+    .admin-panel, .qr-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 0.85rem; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    textarea { min-height: 70px; resize: vertical; }
+    .status-bar { font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; }
+    .status-ok { color: var(--ok); font-weight: 600; }
+    .hidden { display: none !important; }
+
+    #qrBox {
+      margin-top: 14px;
+      display: inline-block;
+      padding: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <h1>Restaurante Guacamayo</h1>
+        <p>Carta del día en tiempo real</p>
+      </div>
+      <div class="nav-actions">
+        <button id="btnViewMenu" class="active">Menú</button>
+        <button id="btnToggleQr">Código QR</button>
+        <button id="btnToggleAdmin" class="primary">Administrar platos</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="statusBar" class="status-bar">Conectando con Firebase...</div>
+
+    <section id="qrPanel" class="qr-panel hidden">
+      <h2>Código QR del menú</h2>
+      <p class="desc" style="margin-top: 4px;">Escanea para abrir esta carta en cualquier teléfono:</p>
+      <div id="qrBox"></div>
+      <p id="qrUrlText" style="margin-top: 8px; font-size: 0.85rem; color: var(--muted);"></p>
+    </section>
+
+    <section id="adminPanel" class="admin-panel hidden">
+      <h2 id="formTitle">Agregar plato o bebestible</h2>
+      <form id="dishForm">
+        <input type="hidden" id="editId" />
+        <div class="form-grid">
+          <label>
+            Nombre
+            <input type="text" id="dishName" required placeholder="Ej: Cazuela de vacuno" />
+          </label>
+          <label>
+            Precio ($)
+            <input type="number" id="dishPrice" required min="0" step="100" placeholder="8500" />
+          </label>
+          <label>
+            Categoría
+            <select id="dishCategory">
+              <option value="Fondos">Fondos</option>
+              <option value="Entradas">Entradas</option>
+              <option value="Bebestibles">Bebestibles</option>
+              <option value="Postres">Postres</option>
+            </select>
+          </label>
+          <label>
+            Foto (opcional)
+            <input type="file" id="dishPhotoFile" accept="image/*" />
+          </label>
+        </div>
+        <label style="margin-top: 12px;">
+          Descripción
+          <textarea id="dishDesc" placeholder="Ingredientes o detalle del día..."></textarea>
+        </label>
+        <div style="display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap;">
+          <button type="submit" class="primary" id="btnSaveDish">Guardar en la nube</button>
+          <button type="button" id="btnCancelEdit" class="hidden">Cancelar edición</button>
+        </div>
+      </form>
+    </section>
+
+    <div class="filters" id="categoryFilters">
+      <button class="chip active" data-cat="Todos">Todos</button>
+      <button class="chip" data-cat="Fondos">Fondos</button>
+      <button class="chip" data-cat="Entradas">Entradas</button>
+      <button class="chip" data-cat="Bebestibles">Bebestibles</button>
+      <button class="chip" data-cat="Postres">Postres</button>
+    </div>
+
+    <div class="grid" id="menuGrid"></div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, updateDoc, deleteDoc,
+      doc, onSnapshot, getDocs, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBLbtJ75o91g6d9lWXUGOrcOfsCbPsU5jk",
+      authDomain: "menu-e175c.firebaseapp.com",
+      projectId: "menu-e175c",
+      storageBucket: "menu-e175c.firebasestorage.app",
+      messagingSenderId: "617817227552",
+      appId: "1:617817227552:web:b1f108de05d0513a959745",
+      measurementId: "G-MJJP412Q8D"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const dishesCol = collection(db, "platos_guacamayo");
+
+    const defaultDishes = [
+      {
+        name: "Menú Ejecutivo del Día",
+        price: 6900,
+        category: "Fondos",
+        desc: "Plato principal del día con ensalada y jugo natural.",
+        photo: "",
+        createdAt: Date.now()
+      },
+      {
+        name: "Empanadas de Pino (2 und.)",
+        price: 4500,
+        category: "Entradas",
+        desc: "Masa casera horneada al momento.",
+        photo: "",
+        createdAt: Date.now() + 1
+      },
+      {
+        name: "Jugo Natural de Piña",
+        price: 2500,
+        category: "Bebestibles",
+        desc: "Preparado en el local sin preservantes.",
+        photo: "",
+        createdAt: Date.now() + 2
+      }
+    ];
+
+    let allDishes = [];
+    let selectedCategory = "Todos";
+    let isAdminMode = false;
+
+    const statusBar = document.getElementById("statusBar");
+    const menuGrid = document.getElementById("menuGrid");
+    const adminPanel = document.getElementById("adminPanel");
+    const qrPanel = document.getElementById("qrPanel");
+    const dishForm = document.getElementById("dishForm");
+
+    function formatPrice(val) {
+      return "$" + Number(val || 0).toLocaleString("es-CL");
+    }
+
+    function compressImage(file, maxWidth = 640, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve(null);
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderMenu() {
+      const filtered = selectedCategory === "Todos"
+        ? allDishes
+        : allDishes.filter((d) => d.category === selectedCategory);
+
+      if (filtered.length === 0) {
+        menuGrid.innerHTML = `<p style="color: var(--muted);">No hay platos en esta categoría por ahora.</p>`;
+        return;
+      }
+
+      menuGrid.innerHTML = filtered.map((dish) => `
+        <article class="card">
+          ${dish.photo ? `<img src="${dish.photo}" alt="${dish.name}" />` : ""}
+          <div class="card-body">
+            <span class="cat-tag">${dish.category || "General"}</span>
+            <div class="card-head">
+              <h3 class="card-title">${dish.name}</h3>
+              <span class="price">${formatPrice(dish.price)}</span>
+            </div>
+            <p class="desc">${dish.desc || ""}</p>
+            ${isAdminMode ? `
+              <div class="card-actions">
+                <button data-edit="${dish.id}">Editar</button>
+                <button class="danger" data-del="${dish.id}">Eliminar</button>
+              </div>
+            ` : ""}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    async function seedIfEmpty() {
+      const snap = await getDocs(dishesCol);
+      if (snap.empty) {
+        for (const item of defaultDishes) {
+          await addDoc(dishesCol, item);
+        }
+      }
+    }
+
+    function startRealtimeMenu() {
+      const q = query(dishesCol, orderBy("createdAt", "desc"));
+      onSnapshot(q, (snapshot) => {
+        allDishes = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+        statusBar.innerHTML = `<span class="status-ok">Conectado a Firebase</span> · ${allDishes.length} ítems en carta`;
+        renderMenu();
+      }, (err) => {
+        statusBar.textContent = "Error al leer Firestore: " + err.message;
+      });
+    }
+
+    dishForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("editId").value;
+      const name = document.getElementById("dishName").value.trim();
+      const price = Number(document.getElementById("dishPrice").value);
+      const category = document.getElementById("dishCategory").value;
+      const desc = document.getElementById("dishDesc").value.trim();
+      const file = document.getElementById("dishPhotoFile").files[0];
+
+      const existing = id ? allDishes.find((x) => x.id === id) : null;
+      let photo = existing ? (existing.photo || "") : "";
+      if (file) {
+        photo = await compressImage(file);
+      }
+
+      if (id) {
+        await updateDoc(doc(db, "platos_guacamayo", id), { name, price, category, desc, photo });
+      } else {
+        await addDoc(dishesCol, { name, price, category, desc, photo, createdAt: Date.now() });
+      }
+
+      resetForm();
+    });
+
+    function resetForm() {
+      dishForm.reset();
+      document.getElementById("editId").value = "";
+      document.getElementById("formTitle").textContent = "Agregar plato o bebestible";
+      document.getElementById("btnCancelEdit").classList.add("hidden");
+    }
+
+    document.getElementById("btnCancelEdit").addEventListener("click", resetForm);
+
+    menuGrid.addEventListener("click", async (e) => {
+      const editId = e.target.getAttribute("data-edit");
+      const delId = e.target.getAttribute("data-del");
+
+      if (editId) {
+        const item = allDishes.find((x) => x.id === editId);
+        if (!item) return;
+        document.getElementById("editId").value = item.id;
+        document.getElementById("dishName").value = item.name;
+        document.getElementById("dishPrice").value = item.price;
+        document.getElementById("dishCategory").value = item.category || "Fondos";
+        document.getElementById("dishDesc").value = item.desc || "";
+        document.getElementById("formTitle").textContent = "Editar plato";
+        document.getElementById("btnCancelEdit").classList.remove("hidden");
+        adminPanel.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      if (delId) {
+        await deleteDoc(doc(db, "platos_guacamayo", delId));
+      }
+    });
+
+    document.getElementById("categoryFilters").addEventListener("click", (e) => {
+      if (!e.target.classList.contains("chip")) return;
+      document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+      e.target.classList.add("active");
+      selectedCategory = e.target.getAttribute("data-cat");
+      renderMenu();
+    });
+
+    document.getElementById("btnToggleAdmin").addEventListener("click", () => {
+      isAdminMode = !isAdminMode;
+      adminPanel.classList.toggle("hidden", !isAdminMode);
+      renderMenu();
+    });
+
+    document.getElementById("btnViewMenu").addEventListener("click", () => {
+      isAdminMode = false;
+      adminPanel.classList.add("hidden");
+      qrPanel.classList.add("hidden");
+      renderMenu();
+    });
+
+    document.getElementById("btnToggleQr").addEventListener("click", () => {
+      qrPanel.classList.toggle("hidden");
+      const box = document.getElementById("qrBox");
+      if (!qrPanel.classList.contains("hidden") && box.innerHTML.trim() === "") {
+        const url = window.location.href;
+        new QRCode(box, { text: url, width: 170, height: 170 });
+        document.getElementById("qrUrlText").textContent = url;
+      }
+    });
+
+    await seedIfEmpty();
+    startRealtimeMenu();
+  </script>
+</body>
+</html>
