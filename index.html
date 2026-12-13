@@ -7,31 +7,46 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #faf7f2;
+      --bg: #fffaf2;
       --surface: #ffffff;
-      --ink: #1d1b18;
-      --muted: #6b645b;
-      --accent: #b83b14;
-      --accent-dark: #8e2b0c;
-      --border: #e6dfd5;
-      --ok: #1f6f43;
+      --ink: #172326;
+      --muted: #58696d;
+      --accent: #d9381e;
+      --accent-dark: #a8240e;
+      --tropical: #0d7a75;
+      --tropical-soft: #e4f5f4;
+      --gold: #eab308;
+      --border: #e6dccb;
+      --ok: #157347;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 8% 0%, rgba(217, 56, 30, 0.11), transparent 34%),
+        radial-gradient(circle at 92% 6%, rgba(13, 122, 117, 0.13), transparent 36%),
+        radial-gradient(circle at 50% 100%, rgba(234, 179, 8, 0.10), transparent 40%),
+        var(--bg);
       color: var(--ink);
       line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    .feather-strip {
+      height: 6px;
+      background: linear-gradient(90deg, #d9381e 0%, #f97316 28%, #eab308 52%, #0d7a75 78%, #1d4ed8 100%);
     }
 
     header {
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 20;
+      box-shadow: 0 4px 18px rgba(23, 35, 38, 0.04);
     }
 
     .topbar {
@@ -45,8 +60,36 @@
       justify-content: space-between;
     }
 
-    .brand h1 { font-size: 1.25rem; }
-    .brand p { font-size: 0.85rem; color: var(--muted); }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent) 0%, #f97316 55%, var(--tropical) 100%);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.45rem;
+      box-shadow: 0 6px 14px rgba(217, 56, 30, 0.22);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.3rem;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
     .nav-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
     button {
@@ -54,51 +97,154 @@
       background: var(--surface);
       color: var(--ink);
       padding: 8px 14px;
-      border-radius: 8px;
+      border-radius: 10px;
       font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
 
-    button:hover { background: #f2ece3; }
-    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    button.primary:hover { background: var(--accent-dark); }
-    button.danger { color: #a61b1b; border-color: #f0c4c4; background: #fff6f6; }
+    button:hover {
+      background: #f6efe3;
+      transform: translateY(-1px);
+    }
 
-    .container { max-width: 1040px; margin: 0 auto; padding: 20px 18px 56px; }
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      border-color: var(--accent-dark);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(217, 56, 30, 0.2);
+    }
+
+    button.primary:hover {
+      background: linear-gradient(135deg, var(--accent-dark), #871b08);
+    }
+
+    button.danger {
+      color: #a61b1b;
+      border-color: #f0c4c4;
+      background: #fff6f6;
+    }
+
+    .container { max-width: 1040px; margin: 0 auto; padding: 20px 18px 60px; }
+
+    .hero-banner {
+      background: linear-gradient(120deg, rgba(13, 122, 117, 0.1), rgba(217, 56, 30, 0.08), rgba(234, 179, 8, 0.12));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hero-banner strong {
+      color: var(--tropical);
+      font-size: 0.98rem;
+    }
+
+    .hero-banner span {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
     .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
-    .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .chip {
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-size: 0.88rem;
+    }
+
+    .chip.active {
+      background: var(--tropical);
+      color: #fff;
+      border-color: var(--tropical);
+      box-shadow: 0 4px 10px rgba(13, 122, 117, 0.22);
+    }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 18px;
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-top: 4px solid var(--tropical);
+      border-radius: 16px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      box-shadow: 0 6px 20px rgba(23, 35, 38, 0.05);
     }
 
-    .card img { width: 100%; height: 165px; object-fit: cover; background: #efe9df; }
-    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .card-title { font-size: 1.05rem; font-weight: 700; }
-    .price { font-weight: 700; color: var(--accent); white-space: nowrap; }
-    .cat-tag { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .card:nth-child(3n + 1) { border-top-color: var(--accent); }
+    .card:nth-child(3n + 2) { border-top-color: var(--tropical); }
+    .card:nth-child(3n) { border-top-color: #d99b00; }
+
+    .card img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      background: #efe9df;
+    }
+
+    .card-body {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .card-title { font-size: 1.06rem; font-weight: 700; }
+
+    .price {
+      font-weight: 800;
+      color: var(--accent);
+      background: #fff1ee;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      white-space: nowrap;
+    }
+
+    .cat-tag {
+      display: inline-block;
+      width: fit-content;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--tropical);
+      background: var(--tropical-soft);
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
     .desc { font-size: 0.9rem; color: var(--muted); flex: 1; }
-    .card-actions { display: flex; gap: 8px; margin-top: 6px; }
+    .card-actions { display: flex; gap: 8px; margin-top: 8px; }
 
     .admin-panel, .qr-panel {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-left: 5px solid var(--accent);
+      border-radius: 16px;
       padding: 18px;
       margin-bottom: 20px;
+      box-shadow: 0 6px 20px rgba(23, 35, 38, 0.05);
     }
 
     .form-grid {
@@ -109,19 +255,20 @@
     }
 
     label { display: flex; flex-direction: column; gap: 5px; font-size: 0.85rem; font-weight: 600; }
+
     input, select, textarea {
       width: 100%;
       padding: 9px 10px;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       font-size: 0.92rem;
       font-family: inherit;
       background: #fff;
     }
 
     textarea { min-height: 70px; resize: vertical; }
-    .status-bar { font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; }
-    .status-ok { color: var(--ok); font-weight: 600; }
+    .status-bar { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
+    .status-ok { color: var(--ok); font-weight: 700; }
     .hidden { display: none !important; }
 
     #qrBox {
@@ -130,16 +277,20 @@
       padding: 12px;
       background: #fff;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
     }
   </style>
 </head>
 <body>
+  <div class="feather-strip"></div>
   <header>
     <div class="topbar">
       <div class="brand">
-        <h1>Restaurante Guacamayo</h1>
-        <p>Carta del día en tiempo real</p>
+        <div class="logo-badge" aria-hidden="true">🦜</div>
+        <div>
+          <h1>Restaurante Guacamayo</h1>
+          <p>Sabor tropical y carta del día en tiempo real</p>
+        </div>
       </div>
       <div class="nav-actions">
         <button id="btnViewMenu" class="active">Menú</button>
@@ -150,7 +301,13 @@
   </header>
 
   <main class="container">
-    <div id="statusBar" class="status-bar">Conectando con Firebase...</div>
+    <div class="hero-banner">
+      <div>
+        <strong>🦜 Bienvenidos a Guacamayo</strong>
+        <div>Explora nuestros platos, entradas, bebestibles y postres preparados al momento.</div>
+      </div>
+      <span id="statusBar" class="status-bar" style="margin-bottom: 0;">Conectando con Firebase...</span>
+    </div>
 
     <section id="qrPanel" class="qr-panel hidden">
       <h2>Código QR del menú</h2>
@@ -175,7 +332,7 @@
           <label>
             Categoría
             <select id="dishCategory">
-              <option value="Fondos">Fondos</option>
+              <option value="Platos">Platos</option>
               <option value="Entradas">Entradas</option>
               <option value="Bebestibles">Bebestibles</option>
               <option value="Postres">Postres</option>
@@ -199,7 +356,7 @@
 
     <div class="filters" id="categoryFilters">
       <button class="chip active" data-cat="Todos">Todos</button>
-      <button class="chip" data-cat="Fondos">Fondos</button>
+      <button class="chip" data-cat="Platos">Platos</button>
       <button class="chip" data-cat="Entradas">Entradas</button>
       <button class="chip" data-cat="Bebestibles">Bebestibles</button>
       <button class="chip" data-cat="Postres">Postres</button>
@@ -214,6 +371,9 @@
       getFirestore, collection, addDoc, updateDoc, deleteDoc,
       doc, onSnapshot, getDocs, query, orderBy
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // CAMBIA ESTE PIN POR EL QUE QUIERAS USAR PARA ADMINISTRAR
+    const ADMIN_PIN = "1234";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBLbtJ75o91g6d9lWXUGOrcOfsCbPsU5jk",
@@ -233,7 +393,7 @@
       {
         name: "Menú Ejecutivo del Día",
         price: 6900,
-        category: "Fondos",
+        category: "Platos",
         desc: "Plato principal del día con ensalada y jugo natural.",
         photo: "",
         createdAt: Date.now()
@@ -270,9 +430,9 @@
       return "$" + Number(val || 0).toLocaleString("es-CL");
     }
 
-    function compressImage(file, maxWidth = 640, quality = 0.72) {
+    function compressImage(file, maxWidth = 420, quality = 0.6) {
       return new Promise((resolve, reject) => {
-        if (!file) return resolve(null);
+        if (!file) return resolve("");
         const reader = new FileReader();
         reader.onload = (e) => {
           const img = new Image();
@@ -285,10 +445,10 @@
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL("image/jpeg", quality));
           };
-          img.onerror = reject;
+          img.onerror = () => reject(new Error("No se pudo procesar la imagen seleccionada."));
           img.src = e.target.result;
         };
-        reader.onerror = reject;
+        reader.onerror = () => reject(new Error("No se pudo leer el archivo de imagen."));
         reader.readAsDataURL(file);
       });
     }
@@ -299,7 +459,7 @@
         : allDishes.filter((d) => d.category === selectedCategory);
 
       if (filtered.length === 0) {
-        menuGrid.innerHTML = `<p style="color: var(--muted);">No hay platos en esta categoría por ahora.</p>`;
+        menuGrid.innerHTML = `<p style="color: var(--muted);">No hay ítems en esta categoría por ahora.</p>`;
         return;
       }
 
@@ -346,26 +506,39 @@
 
     dishForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const id = document.getElementById("editId").value;
-      const name = document.getElementById("dishName").value.trim();
-      const price = Number(document.getElementById("dishPrice").value);
-      const category = document.getElementById("dishCategory").value;
-      const desc = document.getElementById("dishDesc").value.trim();
-      const file = document.getElementById("dishPhotoFile").files[0];
+      if (!isAdminMode) return;
 
-      const existing = id ? allDishes.find((x) => x.id === id) : null;
-      let photo = existing ? (existing.photo || "") : "";
-      if (file) {
-        photo = await compressImage(file);
+      const saveBtn = document.getElementById("btnSaveDish");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Guardando...";
+
+      try {
+        const id = document.getElementById("editId").value;
+        const name = document.getElementById("dishName").value.trim();
+        const price = Number(document.getElementById("dishPrice").value);
+        const category = document.getElementById("dishCategory").value;
+        const desc = document.getElementById("dishDesc").value.trim();
+        const file = document.getElementById("dishPhotoFile").files[0];
+
+        const existing = id ? allDishes.find((x) => x.id === id) : null;
+        let photo = existing ? (existing.photo || "") : "";
+        if (file) {
+          photo = await compressImage(file);
+        }
+
+        if (id) {
+          await updateDoc(doc(db, "platos_guacamayo", id), { name, price, category, desc, photo });
+        } else {
+          await addDoc(dishesCol, { name, price, category, desc, photo, createdAt: Date.now() });
+        }
+
+        resetForm();
+      } catch (err) {
+        alert("No se pudo guardar el plato: " + err.message);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Guardar en la nube";
       }
-
-      if (id) {
-        await updateDoc(doc(db, "platos_guacamayo", id), { name, price, category, desc, photo });
-      } else {
-        await addDoc(dishesCol, { name, price, category, desc, photo, createdAt: Date.now() });
-      }
-
-      resetForm();
     });
 
     function resetForm() {
@@ -378,6 +551,7 @@
     document.getElementById("btnCancelEdit").addEventListener("click", resetForm);
 
     menuGrid.addEventListener("click", async (e) => {
+      if (!isAdminMode) return;
       const editId = e.target.getAttribute("data-edit");
       const delId = e.target.getAttribute("data-del");
 
@@ -387,7 +561,7 @@
         document.getElementById("editId").value = item.id;
         document.getElementById("dishName").value = item.name;
         document.getElementById("dishPrice").value = item.price;
-        document.getElementById("dishCategory").value = item.category || "Fondos";
+        document.getElementById("dishCategory").value = item.category || "Platos";
         document.getElementById("dishDesc").value = item.desc || "";
         document.getElementById("formTitle").textContent = "Editar plato";
         document.getElementById("btnCancelEdit").classList.remove("hidden");
@@ -409,7 +583,17 @@
     });
 
     document.getElementById("btnToggleAdmin").addEventListener("click", () => {
-      isAdminMode = !isAdminMode;
+      if (!isAdminMode) {
+        const entered = prompt("Ingresa el PIN de administrador:");
+        if (entered === null) return;
+        if (entered.trim() !== ADMIN_PIN) {
+          alert("PIN incorrecto.");
+          return;
+        }
+        isAdminMode = true;
+      } else {
+        isAdminMode = false;
+      }
       adminPanel.classList.toggle("hidden", !isAdminMode);
       renderMenu();
     });
